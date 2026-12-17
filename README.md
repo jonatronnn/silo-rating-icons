@@ -4,15 +4,19 @@ Swaps the plain-text rating marks in the Silo web player ("IMDb 8.5", "RT 93%")
 for the official logos. Rotten Tomatoes critics shows a red tomato at 60% or
 more and a green splat below. RT Audience shows an upright popcorn bucket at
 60% or more and a spilled one below. The Certified Fresh, Verified Hot and
-Metacritic Must-See badges are optional (off by default) and can be turned on
-in the settings.
+Metacritic Must-See badges and the IMDb Top 250 rank are optional (off by
+default) and can be turned on in the settings.
+
+![Ratings with official logos, MDBList icons, and the optional badges](screenshots/ratings.png)
 
 Covers IMDb, TMDB, Rotten Tomatoes (critics and audience), Metacritic,
 Letterboxd, Trakt and TVDB. Silo's wide TMDB logo is swapped for TMDB's
 compact square logo. It works on title pages, the home hero, Watch Together
 and poster card badges.
 
-## Settings (1.6)
+## Settings
+
+<img src="screenshots/panel.png" alt="The settings panel" width="360">
 
 Hover over a title page's ratings and click the gear that appears, or press
 **Alt+Shift+R** anywhere in Silo. The panel lets you:
