@@ -153,6 +153,13 @@ versions need this switch.
 - **1.6:** settings panel (gear or Alt+Shift+R).
 - **1.3:** adds the ratings past Silo's three-per-title limit.
 
+## Releasing
+
+Bump `@version` in the script and add a line for it under Changes, push, then
+run **Actions > Release > Run workflow**. It publishes a release tagged
+`v<version>` with the script attached and that version's Changes line as the
+notes. Installed copies update from `main` either way.
+
 ## Licence and trademarks
 
 The code is MIT licensed, see [LICENSE](LICENSE).
