@@ -120,7 +120,7 @@ versions need this switch.
 - **IMDb Top 250 (optional, off by default):** title pages of films and
   shows on IMDb's Top 250 charts get their rank next to the IMDb rating. By
   default it's a "Top 250" icon drawn like the IMDb logo (the same height,
-  black Impact type filling most of it, the same thin yellow edge) followed by "#N" in the same text as the scores; or pick a single
+  black Impact type on IMDb yellow, the text centred both ways) followed by "#N" in the same text as the scores; or pick a single
   "#N" badge in the IMDb style. It has its own size setting and links to the
   chart. The ranks are in `data/imdb-top250.json` in
   this repository. A GitHub Action refreshes it every day from public MDBList
@@ -156,6 +156,10 @@ versions need this switch.
 
 ## Changes
 
+- **1.12.0:** the Top 250 icon and "#N" badge are drawn as a small SVG sized
+  to the text's measured outline, so the text sits exactly in the middle,
+  top to bottom and side to side, in every browser. The "#N" badge text is
+  a little smaller.
 - **1.11.3:** a little more yellow under the p of the "Top 250" icon, so it
   isn't cut off. New screenshots.
 - **1.11.2:** the Top 250 icon reads "Top 250" rather than "TOP 250".

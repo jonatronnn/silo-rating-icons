@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Silo Rating Icons
 // @namespace    silo-rating-icons
-// @version      1.11.3
+// @version      1.12.0
 // @description  Replaces the plain-text rating marks in the Silo web player (IMDb, RT, Metacritic, Letterboxd...) with the official logos. Rotten Tomatoes shows fresh/rotten and upright/spilled popcorn by score.
 // @match        http://*/*
 // @match        https://*/*
@@ -338,21 +338,15 @@
       "background:center/contain no-repeat;flex:none;}",
     "[data-silo-ri-hidden]{display:none!important;}",
     // IMDb Top 250 rank, drawn like the official IMDb logo: the same height,
-    // black Impact type, its capitals filling about 81% of it, and the same small side
-    // margin and corner radius. "badge": "#N" in that style. "icon": "Top 250"
-    // in that style, then "#N" in the row's own score text.
+    // black Impact type on IMDb yellow, the same corner radius. The icon is an
+    // SVG sized to the measured ink of its text (see t250Svg), so the text is
+    // centred both ways in every browser. "badge": "#N" in that style. "icon":
+    // "Top 250" in that style, then "#N" in the row's own score text.
     "[data-silo-ri-top250]{--h:calc(var(--silo-ri-px,13px) * var(--silo-ri-scale,1.5) * var(--silo-ri-k,1));" +
       "display:inline-flex;align-items:center;align-self:center;gap:4px;color:inherit!important;" +
       "text-decoration:none!important;white-space:nowrap;}",
-    "[data-silo-ri-top250] .silo-ri-t250-icon{box-sizing:border-box;height:var(--h);display:inline-flex;" +
-      "align-items:center;padding:0 calc(var(--h) * .114);border-radius:calc(var(--h) * .127);" +
-      "background:#f5c518;color:#000!important;overflow:hidden;}",
-    "[data-silo-ri-top250] .silo-ri-t250-txt{display:block;letter-spacing:0;" +
-      "font:400 calc(var(--h) * 1.025)/1 Impact,Haettenschweiler,'Arial Narrow Bold','Franklin Gothic Bold',sans-serif;" +
-      "text-box:trim-both cap alphabetic;}",
-    // "Top 250" has a descender (the p), so that style is a little smaller and
-    // centres the type with its descender, leaving yellow under the p.
-    "[data-silo-ri-t250=icon] .silo-ri-t250-txt{font-size:calc(var(--h) * .88);position:relative;top:calc(var(--h) * -.08);}",
+    "[data-silo-ri-top250] .silo-ri-t250-icon{display:inline-flex;height:var(--h);}",
+    "[data-silo-ri-top250] .silo-ri-t250-icon svg{display:block;height:100%;width:auto;}",
     // The gear that opens the panel, at the end of a title page's ratings.
     // It stays invisible until the pointer is over the ratings row, then fades
     // in. Keyboard focus also shows it, and touch screens (no hover) always do.
@@ -609,10 +603,7 @@
     chip.setAttribute("data-silo-ri-t250", style);
     const icon = document.createElement("span");
     icon.className = "silo-ri-t250-icon";
-    const txt = document.createElement("span");
-    txt.className = "silo-ri-t250-txt";
-    txt.textContent = style === "badge" ? `#${rank}` : "Top 250";
-    icon.append(txt);
+    icon.append(style === "badge" ? t250Svg(`#${rank}`, T250_FILL.badge) : t250Svg("Top 250", T250_FILL.icon));
     if (style === "badge") {
       chip.append(icon);
     } else {
@@ -625,6 +616,62 @@
     }
     sizeChip(chip);
     entry.after(chip);
+  }
+
+  // ------------------------------------------------------ Top 250 artwork --
+  // How much of the icon's height the text's ink fills (top of the tallest
+  // letter to the bottom of the lowest one, the p's tail included).
+  const T250_FILL = { icon: 0.76, badge: 0.66 };
+  const T250_FONT = "Impact,Haettenschweiler,'Arial Narrow Bold','Franklin Gothic Bold',sans-serif";
+  let t250Ctx = null;
+  // Measures the text's real ink in the font the browser picks, then draws a
+  // yellow rounded box around it with equal space above and below, and equal
+  // space on the left and right. No reliance on font line metrics, so it
+  // looks the same in Chrome, Edge, Firefox and Safari.
+  function t250Svg(text, fill) {
+    const NS = "http://www.w3.org/2000/svg";
+    const size = 100;
+    t250Ctx = t250Ctx || document.createElement("canvas").getContext("2d");
+    t250Ctx.font = `400 ${size}px ${T250_FONT}`;
+    t250Ctx.textBaseline = "alphabetic";
+    t250Ctx.textAlign = "left";
+    const m = t250Ctx.measureText(text);
+    const left = -m.actualBoundingBoxLeft;
+    const right = m.actualBoundingBoxRight;
+    const top = -m.actualBoundingBoxAscent;
+    const bottom = m.actualBoundingBoxDescent;
+    const inkH = bottom - top || size * 0.8;
+    const h = inkH / fill;
+    const pad = (h - inkH) / 2;
+    const side = Math.max(pad * 0.75, h * 0.114);
+    const x0 = left - side;
+    const y0 = top - pad;
+    const w = right - left + side * 2;
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", [x0, y0, w, h].map((v) => v.toFixed(2)).join(" "));
+    svg.setAttribute("width", (w / h).toFixed(4) + "em");
+    svg.setAttribute("height", "1em");
+    svg.setAttribute("aria-hidden", "true");
+    const rect = document.createElementNS(NS, "rect");
+    for (const [k, v] of Object.entries({ x: x0, y: y0, width: w, height: h, rx: h * 0.127, fill: "#f5c518" })) {
+      rect.setAttribute(k, typeof v === "number" ? v.toFixed(2) : v);
+    }
+    const t = document.createElementNS(NS, "text");
+    t.setAttribute("x", "0");
+    t.setAttribute("y", "0");
+    t.setAttribute("fill", "#000");
+    t.setAttribute("style", `font:400 ${size}px ${T250_FONT};letter-spacing:0;`);
+    t.textContent = text;
+    svg.append(rect, t);
+    return svg;
+  }
+  // A web font that finishes loading after the first draw changes the ink, so
+  // draw the chips again.
+  if (document.fonts && document.fonts.addEventListener) {
+    document.fonts.addEventListener("loadingdone", () => {
+      for (const c of document.querySelectorAll("[data-silo-ri-top250]")) c.remove();
+      schedule();
+    });
   }
 
   function scan() {
