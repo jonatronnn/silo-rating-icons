@@ -120,7 +120,7 @@ versions need this switch.
 - **IMDb Top 250 (optional, off by default):** title pages of films and
   shows on IMDb's Top 250 charts get their rank next to the IMDb rating. By
   default it's a "Top 250" icon drawn like the IMDb logo (the same height,
-  black Impact capitals filling most of it, the same thin yellow edge) followed by "#N" in the same text as the scores; or pick a single
+  black Impact type filling most of it, the same thin yellow edge) followed by "#N" in the same text as the scores; or pick a single
   "#N" badge in the IMDb style. It has its own size setting and links to the
   chart. The ranks are in `data/imdb-top250.json` in
   this repository. A GitHub Action refreshes it every day from public MDBList
@@ -156,6 +156,7 @@ versions need this switch.
 
 ## Changes
 
+- **1.11.2:** the Top 250 icon reads "Top 250" rather than "TOP 250".
 - **1.11.1:** the TMDB option "Silo's logo" is now called "Silo".
 - **1.11.0:** the official RT audience popcorn is now RT's current upright
   and spilled icons, so it differs from the alternative one (they were the

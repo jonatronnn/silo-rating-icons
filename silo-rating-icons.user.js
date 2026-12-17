@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Silo Rating Icons
 // @namespace    silo-rating-icons
-// @version      1.11.1
+// @version      1.11.2
 // @description  Replaces the plain-text rating marks in the Silo web player (IMDb, RT, Metacritic, Letterboxd...) with the official logos. Rotten Tomatoes shows fresh/rotten and upright/spilled popcorn by score.
 // @match        http://*/*
 // @match        https://*/*
@@ -338,8 +338,8 @@
       "background:center/contain no-repeat;flex:none;}",
     "[data-silo-ri-hidden]{display:none!important;}",
     // IMDb Top 250 rank, drawn like the official IMDb logo: the same height,
-    // black Impact capitals filling about 81% of it, and the same small side
-    // margin and corner radius. "badge": "#N" in that style. "icon": "TOP 250"
+    // black Impact type, its capitals filling about 81% of it, and the same small side
+    // margin and corner radius. "badge": "#N" in that style. "icon": "Top 250"
     // in that style, then "#N" in the row's own score text.
     "[data-silo-ri-top250]{--h:calc(var(--silo-ri-px,13px) * var(--silo-ri-scale,1.5) * var(--silo-ri-k,1));" +
       "display:inline-flex;align-items:center;align-self:center;gap:4px;color:inherit!important;" +
@@ -347,7 +347,7 @@
     "[data-silo-ri-top250] .silo-ri-t250-icon{box-sizing:border-box;height:var(--h);display:inline-flex;" +
       "align-items:center;padding:0 calc(var(--h) * .114);border-radius:calc(var(--h) * .127);" +
       "background:#f5c518;color:#000!important;overflow:hidden;}",
-    "[data-silo-ri-top250] .silo-ri-t250-txt{display:block;letter-spacing:0;text-transform:uppercase;" +
+    "[data-silo-ri-top250] .silo-ri-t250-txt{display:block;letter-spacing:0;" +
       "font:400 calc(var(--h) * 1.025)/1 Impact,Haettenschweiler,'Arial Narrow Bold','Franklin Gothic Bold',sans-serif;" +
       "text-box:trim-both cap alphabetic;}",
     // The gear that opens the panel, at the end of a title page's ratings.
