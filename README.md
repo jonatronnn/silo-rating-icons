@@ -41,7 +41,7 @@ Hover over a title page's ratings and click the gear that appears, or press
   plain **text**, or **hidden**, and set that icon's own size (0.3x to 3x the
   overall size). The official IMDb and TMDB logos start at 0.9x and
   Letterboxd's at 0.8x so they sit level with the round icons; the
-  alternatives start at 1x. For TMDB, "Silo's logo" keeps Silo's own wide TMDB
+  alternatives start at 1x. For TMDB, "Silo" keeps Silo's own wide TMDB
   logo. The alternatives have no spilled popcorn or Must-See badge, so those
   keep the official artwork,
 - turn on the Certified Fresh, Verified Hot and Metacritic Must-See badges
@@ -156,6 +156,7 @@ versions need this switch.
 
 ## Changes
 
+- **1.11.1:** the TMDB option "Silo's logo" is now called "Silo".
 - **1.11.0:** the official RT audience popcorn is now RT's current upright
   and spilled icons, so it differs from the alternative one (they were the
   same file before). The Top 250 icon and "#N" badge are exactly as tall as

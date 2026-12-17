@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Silo Rating Icons
 // @namespace    silo-rating-icons
-// @version      1.11.0
+// @version      1.11.1
 // @description  Replaces the plain-text rating marks in the Silo web player (IMDb, RT, Metacritic, Letterboxd...) with the official logos. Rotten Tomatoes shows fresh/rotten and upright/spilled popcorn by score.
 // @match        http://*/*
 // @match        https://*/*
@@ -807,7 +807,7 @@
       const options = [
         ["logo", "Official"],
         ["mdblist", "Alternative"],
-        ["text", key === "tmdb" ? "Silo's logo" : "Text"],
+        ["text", key === "tmdb" ? "Silo" : "Text"],
         ["hide", "Hidden"],
       ];
       for (const [value, text] of options) {
