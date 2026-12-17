@@ -1,0 +1,156 @@
+# Silo Rating Icons (userscript)
+
+Swaps the plain-text rating marks in the Silo web player ("IMDb 8.5", "RT 93%")
+for the official logos. Rotten Tomatoes critics shows a red tomato at 60% or
+more and a green splat below. RT Audience shows an upright popcorn bucket at
+60% or more and a spilled one below. The Certified Fresh, Verified Hot and
+Metacritic Must-See badges are optional (off by default) and can be turned on
+in the settings.
+
+Covers IMDb, TMDB, Rotten Tomatoes (critics and audience), Metacritic,
+Letterboxd, Trakt and TVDB. Silo's wide TMDB logo is swapped for TMDB's
+compact square logo. It works on title pages, the home hero, Watch Together
+and poster card badges.
+
+## Settings (1.6)
+
+Hover over a title page's ratings and click the gear that appears, or press
+**Alt+Shift+R** anywhere in Silo. The panel lets you:
+
+- change the icon size (0.8x to 3x the text size),
+- pick the icon style: each site's **official logos** (the default) or
+  **MDBList's small square icons**. MDBList has no TMDB square icon, spilled
+  popcorn, Verified Hot or Must-See badge, so those keep the official artwork,
+- show each rating (IMDb, TMDB, RT critics, RT audience, Metacritic,
+  Letterboxd, Trakt, TVDB) as its **logo**, as plain **text**, or **hide** it.
+  For TMDB, "Silo's logo" keeps Silo's own wide TMDB logo,
+- turn on the Certified Fresh, Verified Hot and Metacritic Must-See badges
+  (off by default) and change the score they start at (75%, 90% and 81).
+
+Changes apply right away and are saved in this browser, for this Silo server
+address. The panel isn't in Tampermonkey's menu: that needs a permission that
+moves the script out of the page, and then it couldn't read the extra ratings.
+
+## More ratings (1.3)
+
+Silo's title pages show three ratings at most: IMDb, TMDB, then the first
+extra source an admin ticked. The script adds the rest of the ticked sources
+to the same row: RT, RT Audience, Metacritic, Letterboxd, Trakt and TVDB, each
+with its logo. It reads them from the data the page already downloads, so it
+needs no sign-in or API key of its own. Change the order, or leave sources
+out, in `CONFIG.moreRatings`. Set it to `[]` to turn this off.
+
+Metacritic, Letterboxd and Trakt scores come from the
+[**Extra Ratings** plugin](https://github.com/jonatronnn/silo-extra-ratings). Admin accounts see every stored source, even
+ones not ticked in Settings, so `moreRatings` is what decides what shows for
+them.
+
+## Why a userscript and not a Silo plugin
+
+Silo plugins run on the server as separate processes (metadata providers,
+sign-in, notifications, scheduled tasks and so on). They can serve their own
+pages, but they can't add CSS or JavaScript to the web player. Silo also
+removed its custom CSS setting, and its code says rating marks are always
+plain text, apart from the TMDB logo. So the only place to change the icons is
+in your browser.
+
+## Install
+
+1. Install the **Tampermonkey** extension (Chrome, Edge, Firefox, Safari).
+   Violentmonkey works too.
+2. Open [silo-rating-icons.user.js](https://raw.githubusercontent.com/jonatronnn/silo-rating-icons/main/silo-rating-icons.user.js)
+   and click **Install** in the Tampermonkey tab that appears. Tampermonkey
+   checks this address for updates, so new versions arrive on their own.
+3. Optional: change the two `@match` lines (Tampermonkey > the script >
+   Settings > User matches, so an update doesn't undo it) to your server's address, for
+   example `// @match http://192.168.1.50:8080/*`. The script checks that a
+   page is Silo before it does anything, so you can skip this step.
+4. Reload Silo in your browser.
+
+Chrome only: if nothing happens, go to `chrome://extensions`, open
+Tampermonkey's **Details** and turn on **Allow User Scripts**. Recent Chrome
+versions need this switch.
+
+## Notes
+
+- **Rotten Tomatoes only appears if your server has it.** Silo shows RT scores
+  only when a metadata plugin supplies them (for example the MDBList plugin,
+  or `.nfo` files) and an admin turns the source on under the rating sources
+  setting.
+- **Certified Fresh (optional, off by default):** Silo doesn't record whether
+  RT actually certified a title, so when you turn the badge on it shows at
+  75% or more. RT's real rule is 75% plus a minimum number of reviews, so this
+  is close but not exact, and RT asks that the badge mark only titles it
+  certified. Turn it on and change the score in the settings panel, or set
+  `certifiedFresh: true` and `certifiedFreshAt` in the CONFIG block.
+- **Verified Hot (optional, off by default):** Silo doesn't know whether RT
+  gave a title the badge, or whether its audience score counts only verified
+  ticket buyers, so when you turn it on it shows at 90% or more. Turn it on in
+  the settings panel, or set `verifiedHot: true` and `verifiedHotAt` in the
+  CONFIG block.
+- **Metacritic Must-See (optional, off by default):** Metacritic gives
+  Must-See (films) and Must-Watch (TV) to titles with a Metascore of 81 or
+  more from at least 15 critics. Silo doesn't know the number of reviews, so
+  when you turn it on the badge shows at 81 or more. Turn it on and change
+  the score in the settings panel, or set `mustSee: true` and `mustSeeAt` in
+  the CONFIG block.
+- **Where the logos come from.** They're built into the script, so nothing
+  loads from other sites. A copy of each is in `icons/`.
+  - IMDb: IMDb's official brand toolkit (brand.imdb.com), the wordmark set on
+    IMDb gold.
+  - RT fresh and splat: Apple's TVML docs (the `tomato-fresh` and
+    `tomato-splat` icons). I removed the white backgrounds.
+  - RT Certified Fresh: the badge with text that RT's own site draws. The file
+    comes from the NuvioMobile project on GitHub and is byte-identical to RT's.
+  - RT Verified Hot: the badge RT's own site draws. The file comes from the
+    Letterboxd-Extras project on GitHub, and I checked it renders the same as
+    RT's, pixel for pixel.
+  - RT audience popcorn (upright and spilled), Metacritic and Letterboxd:
+    Wikimedia Commons.
+  - TMDB: TMDB's official logos page (the `blue_square_1` version).
+  - Trakt and TVDB: the dashboard-icons project on GitHub. Neither company
+    offers a public download.
+  - Metacritic Must-See and Must-Watch: Metacritic's own badge images.
+  - MDBList style: MDBList's rating icons (mdblist.com/static/ratings/).
+- **Swapping an icon:** put your own image URL in `CONFIG.icons`, for example
+  `trakt: "https://…/trakt.svg"`.
+- **Other languages:** card badges translate the "RT Audience" label. If your
+  UI isn't in English, add your language's label to `CONFIG.extraMarks`.
+
+- This only changes the web player. The Android, Apple and Roku apps are
+  native apps, and a userscript can't reach them.
+
+## Licence and trademarks
+
+The code is MIT licensed, see [LICENSE](LICENSE).
+
+IMDb, Rotten Tomatoes, Certified Fresh, Verified Hot, Metacritic, Must-See,
+Must-Watch, Letterboxd, Trakt, TheTVDB, TMDB and MDBList names and logos are trademarks of their respective
+owners. They're included only to label each rating, aren't covered by the MIT
+licence, and this project isn't affiliated with or endorsed by any of them.
+If you own one of these marks and want it removed, open an issue and it will
+be taken out.
+
+This script doesn't use the TMDB API itself, but in TMDB's words for the
+ratings Silo gets from it: this product uses the TMDB API but is not endorsed
+or certified by TMDB.
+
+### Logo credits
+
+- IMDb: [IMDb brand toolkit](https://brand.imdb.com).
+- TMDB: [TMDB logos page](https://www.themoviedb.org/about/logos-attribution), unmodified.
+- Rotten Tomatoes fresh tomato and splat: Apple's TVML documentation.
+- Rotten Tomatoes Certified Fresh badge: via
+  [NuvioMobile](https://github.com/NuvioMedia/NuvioMobile) (GPL-3.0). Verified
+  Hot badge: via [Letterboxd-Extras](https://github.com/duncanlang/Letterboxd-Extras)
+  (MIT). The artwork itself is Rotten Tomatoes'; those projects' licences don't
+  cover it.
+- RT audience popcorn, Metacritic and Letterboxd: Wikimedia Commons, where
+  they're tagged public domain (too simple for copyright) but trademarked.
+- Metacritic Must-See and Must-Watch badges: Metacritic's own badge images,
+  resized.
+- MDBList icon style: the small square rating icons from
+  [MDBList](https://mdblist.com). MDBList's terms say nothing about reusing
+  them, and the logos in them still belong to each site.
+- Trakt and TVDB: [dashboard-icons](https://github.com/homarr-labs/dashboard-icons)
+  by homarr-labs (Apache-2.0 for the project; the logos stay their owners').
