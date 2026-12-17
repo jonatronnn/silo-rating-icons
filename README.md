@@ -3,7 +3,7 @@
 Swaps the plain-text rating marks in the Silo web player ("IMDb 8.5", "RT 93%")
 for each site's logo, and adds the ratings Silo leaves out.
 
-![The same ratings in both icon styles, with and without the optional badges](screenshots/ratings.png)
+![Official logos, MDBList icons, the optional badges, and a mix of icon choices and sizes per rating](screenshots/ratings.png)
 
 ## Features
 
@@ -14,13 +14,14 @@ for each site's logo, and adds the ratings Silo leaves out.
   below; for audience scores, an upright popcorn bucket or a spilled one.
 - **More ratings:** Silo shows at most three ratings per title. The script
   adds the rest your server has (see [More ratings](#more-ratings)).
-- **Two icon styles:** each site's official logos (default), or the icons
-  mdblist.com uses on its title pages.
+- **Per-rating icons and sizes:** each rating can show its official logo
+  (default), the icon mdblist.com uses, plain text, or nothing, at its own
+  size.
 - **Optional badges, off by default:** RT Certified Fresh (75%+), RT Verified
   Hot (90%+), Metacritic Must-See for films and Must-Watch for TV (81+), with
   editable thresholds.
-- **IMDb Top 250 rank, off by default:** a yellow "Top 250 #N" beside the
-  IMDb rating of titles on IMDb's Top 250 movies or TV chart.
+- **IMDb Top 250 rank, off by default:** a "#N" in the IMDb logo's style
+  beside the IMDb rating of titles on IMDb's Top 250 movies or TV chart.
 - **Settings panel** for all of the above, saved per browser and server.
 - **Auto-updates** through Tampermonkey.
 
@@ -31,14 +32,14 @@ for each site's logo, and adds the ratings Silo leaves out.
 Hover over a title page's ratings and click the gear that appears, or press
 **Alt+Shift+R** anywhere in Silo. The panel lets you:
 
-- change the icon size (0.8x to 3x the text size),
-- pick the icon style: each site's **official logos** (the default) or
-  **MDBList's icons**, the ones in the Reception section of mdblist.com's
-  title pages. MDBList has no spilled popcorn or Must-See badge, so those keep
-  the official artwork,
-- show each rating (IMDb, TMDB, RT critics, RT audience, Metacritic,
-  Letterboxd, Trakt, TVDB) as its **logo**, as plain **text**, or **hide** it.
-  For TMDB, "Silo's logo" keeps Silo's own wide TMDB logo,
+- change the overall icon size (0.8x to 3x the text size),
+- for each rating (IMDb, TMDB, RT critics, RT audience, Metacritic,
+  Letterboxd, Trakt, TVDB), pick the **official logo**, the **MDBList icon**
+  (the ones in the Reception section of mdblist.com's title pages), plain
+  **text**, or **hidden**, and set that icon's own size (0.3x to 3x the
+  overall size). For TMDB, "Silo's logo" keeps Silo's own wide TMDB logo.
+  MDBList has no spilled popcorn or Must-See badge, so those keep the official
+  artwork,
 - turn on the Certified Fresh, Verified Hot and Metacritic Must-See badges
   (off by default) and change the score they start at (75%, 90% and 81),
 - turn on the IMDb Top 250 rank (off by default).
@@ -111,8 +112,9 @@ versions need this switch.
   the score in the settings panel, or set `mustSee: true` and `mustSeeAt` in
   the CONFIG block.
 - **IMDb Top 250 (optional, off by default):** title pages of films and
-  shows on IMDb's Top 250 charts get a yellow "Top 250 #N" next to the IMDb
-  rating, linking to the chart. The ranks are in `data/imdb-top250.json` in
+  shows on IMDb's Top 250 charts get "#N" next to the IMDb rating, in black
+  condensed type on IMDb yellow like the IMDb logo, at the IMDb icon's size.
+  It links to the chart. The ranks are in `data/imdb-top250.json` in
   this repository. A GitHub Action refreshes it every day from public MDBList
   lists that copy IMDb's two charts, and the script caches it for a day. It's
   the only thing the script downloads, and only once this option is on.
@@ -144,6 +146,10 @@ versions need this switch.
 
 ## Changes
 
+- **1.9.0:** each rating has its own icon choice (official, MDBList, text or
+  hidden) and its own size, replacing the single style switch (an MDBList
+  choice from 1.8 carries over). The Top 250 rank now reads "#N" in the IMDb
+  logo's style.
 - **1.8.1:** the MDBList style now also uses MDBList's TMDB logo and Verified
   Hot popcorn.
 - **1.8.0:** optional IMDb Top 250 rank, with a daily rank file in this repo.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Silo Rating Icons
 // @namespace    silo-rating-icons
-// @version      1.8.1
+// @version      1.9.0
 // @description  Replaces the plain-text rating marks in the Silo web player (IMDb, RT, Metacritic, Letterboxd...) with the official logos. Rotten Tomatoes shows fresh/rotten and upright/spilled popcorn by score.
 // @match        http://*/*
 // @match        https://*/*
@@ -77,9 +77,15 @@
     top250: false,
     top250Url: "https://raw.githubusercontent.com/jonatronnn/silo-rating-icons/main/data/imdb-top250.json",
 
-    // Icon style: "official" (each site's own logo) or "mdblist" (MDBList's
-    // small square icons, where MDBList has one). Also in the settings panel.
+    // Default icon for every rating: "official" (each site's own logo) or
+    // "mdblist" (the icons mdblist.com uses). Each rating can be set on its
+    // own in the settings panel: official logo, MDBList icon, text or hidden.
     iconStyle: "official",
+
+    // Size of each rating's icon relative to the overall size, by source
+    // (imdb, tmdb, rt_critic, rt_audience, metacritic, letterboxd, trakt,
+    // tvdb). Example: { tmdb: 0.8, letterboxd: 1.2 }. Also in the panel.
+    iconScales: {},
 
     // Override any icon with your own image URL (SVG/PNG). Keys: imdb, rt_fresh, rt_certified, rt_rotten,
     // rt_audience_fresh, rt_audience_rotten, rt_verified_hot, metacritic, letterboxd, trakt,
@@ -137,11 +143,11 @@
   ];
   function defaultSettings() {
     const modes = {};
-    for (const [key] of SOURCES) modes[key] = "logo";
+    for (const [key] of SOURCES) modes[key] = CONFIG.iconStyle === "mdblist" ? "mdblist" : "logo";
     return {
       scale: CONFIG.scale,
-      iconStyle: CONFIG.iconStyle === "mdblist" ? "mdblist" : "official",
-      modes, // "logo" | "text" | "hide"
+      modes, // "logo" (official) | "mdblist" | "text" | "hide"
+      scales: { ...(CONFIG.iconScales || {}) }, // per source, 1 = the overall size
       certifiedFresh: CONFIG.certifiedFresh === true && CONFIG.certifiedFreshAt != null,
       certifiedFreshAt: CONFIG.certifiedFreshAt ?? 75,
       verifiedHot: CONFIG.verifiedHot === true && CONFIG.verifiedHotAt != null,
@@ -155,7 +161,13 @@
     const base = defaultSettings();
     try {
       const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
-      return { ...base, ...saved, modes: { ...base.modes, ...(saved.modes || {}) } };
+      const modes = { ...base.modes, ...(saved.modes || {}) };
+      // 1.7 and 1.8 had one style switch for every logo: carry it over.
+      if (saved.iconStyle === "mdblist") {
+        for (const key of Object.keys(modes)) if (modes[key] === "logo") modes[key] = "mdblist";
+      }
+      delete saved.iconStyle;
+      return { ...base, ...saved, modes, scales: { ...base.scales, ...(saved.scales || {}) } };
     } catch (e) {
       return base;
     }
@@ -169,6 +181,11 @@
     }
   }
   const modeOf = (source) => settings.modes[source] || "logo";
+  const isIcon = (mode) => mode === "logo" || mode === "mdblist";
+  const scaleOf = (source) => {
+    const k = parseFloat(settings.scales && settings.scales[source]);
+    return k > 0 ? k : 1;
+  };
 
   // ------------------------------------------------- item data (fetch hook) --
   // Silo's title page asks GET /api/v2/catalog/items/{id}. Its JSON carries
@@ -297,16 +314,19 @@
   };
 
   const css = [
-    "[data-silo-ri]{--silo-ri-h:calc(var(--silo-ri-px,13px) * var(--silo-ri-scale,1.5));" +
+    "[data-silo-ri]{--silo-ri-h:calc(var(--silo-ri-px,13px) * var(--silo-ri-scale,1.5) * var(--silo-ri-k,1));" +
       "font-size:0!important;letter-spacing:0!important;line-height:0!important;" +
       "display:inline-flex!important;align-items:center;vertical-align:middle;}",
     "[data-silo-ri]::before{content:'';display:inline-block;height:var(--silo-ri-h,16px);" +
       "background:center/contain no-repeat;flex:none;}",
     "[data-silo-ri-hidden]{display:none!important;}",
-    // IMDb Top 250 chip, in IMDb's colours.
-    "[data-silo-ri-top250]{display:inline-flex;align-items:center;align-self:center;background:#f5c518;" +
-      "color:#000!important;font:700 11px/1 system-ui,sans-serif;padding:3px 6px;border-radius:4px;" +
-      "text-decoration:none!important;white-space:nowrap;}",
+    // IMDb Top 250 rank: "#N" drawn like the IMDb logo (black condensed type
+    // on IMDb yellow), the same height as the IMDb icon beside it.
+    "[data-silo-ri-top250]{--h:calc(var(--silo-ri-px,13px) * var(--silo-ri-scale,1.5) * var(--silo-ri-k,1));" +
+      "display:inline-flex;align-items:center;align-self:center;box-sizing:border-box;height:var(--h);" +
+      "padding:0 calc(var(--h) * .2);border-radius:calc(var(--h) * .12);background:#f5c518;color:#000!important;" +
+      "font:calc(var(--h) * .78)/1 Impact,Haettenschweiler,'Arial Narrow Bold','Franklin Gothic Bold',sans-serif;" +
+      "font-stretch:condensed;letter-spacing:.01em;text-decoration:none!important;white-space:nowrap;}",
     // The gear that opens the panel, at the end of a title page's ratings.
     // It stays invisible until the pointer is over the ratings row, then fades
     // in. Keyboard focus also shows it, and touch screens (no hover) always do.
@@ -329,6 +349,9 @@
     "#silo-ri-panel select,#silo-ri-panel input[type=number]{background:#22252c;color:#eee;" +
       "border:1px solid #3a3e47;border-radius:6px;padding:3px 6px;font:inherit;}",
     "#silo-ri-panel input[type=number]{width:56px;}",
+    "#silo-ri-panel .ctl{display:flex;align-items:center;gap:6px;white-space:nowrap;}",
+    "#silo-ri-panel input.k{width:48px;}",
+    "#silo-ri-panel input:disabled{opacity:.4;}",
     "#silo-ri-panel input[type=range]{flex:1;}",
     "#silo-ri-panel .buttons{display:flex;justify-content:space-between;margin-top:16px;}",
     "#silo-ri-panel button{background:#2a2e36;color:#eee;border:1px solid #3a3e47;border-radius:8px;" +
@@ -348,7 +371,7 @@
   for (const [key, def] of Object.entries(MDBLIST)) {
     if (CONFIG.icons[key]) continue;
     css.push(
-      `html[data-silo-ri-style="mdblist"] [data-silo-ri="${key}"]::before{background-image:url("${def.src}");` +
+      `[data-silo-ri="${key}"][data-silo-ri-set="mdblist"]::before{background-image:url("${def.src}");` +
         `width:calc(var(--silo-ri-h,16px) * ${def.ar});}`,
     );
   }
@@ -358,7 +381,6 @@
   (document.head || document.documentElement).appendChild(style);
   const applyScale = () => {
     document.documentElement.style.setProperty("--silo-ri-scale", String(settings.scale));
-    document.documentElement.setAttribute("data-silo-ri-style", settings.iconStyle === "mdblist" ? "mdblist" : "official");
   };
   applyScale();
 
@@ -422,13 +444,18 @@
 
     const mode = modeOf(source);
     setHidden(entryOf(el), mode === "hide");
-    if (mode !== "logo") {
+    if (!isIcon(mode)) {
       if (el.hasAttribute("data-silo-ri")) {
         el.removeAttribute("data-silo-ri");
+        el.removeAttribute("data-silo-ri-set");
         el.removeAttribute("title");
       }
       return;
     }
+    const set = mode === "mdblist" ? "mdblist" : "official";
+    if (el.getAttribute("data-silo-ri-set") !== set) el.setAttribute("data-silo-ri-set", set);
+    const k = String(scaleOf(source));
+    if (el.style.getPropertyValue("--silo-ri-k") !== k) el.style.setProperty("--silo-ri-k", k);
     const icon = iconFor(source, score);
     if (!el.style.getPropertyValue("--silo-ri-px")) {
       // Measure the text size once, while the text still shows.
@@ -457,9 +484,9 @@
   function processTmdbImg(img) {
     const mode = modeOf("tmdb");
     setHidden(entryOf(img), mode === "hide");
-    const src = CONFIG.icons.tmdb || (settings.iconStyle === "mdblist" ? MDBLIST.tmdb.src : BUILTIN.tmdb.src);
+    const src = CONFIG.icons.tmdb || (mode === "mdblist" ? MDBLIST.tmdb.src : BUILTIN.tmdb.src);
     if (!img.hasAttribute("data-silo-ri-orig")) img.setAttribute("data-silo-ri-orig", img.getAttribute("src") || "");
-    if (mode !== "logo") {
+    if (!isIcon(mode)) {
       if (img.getAttribute("src") !== img.getAttribute("data-silo-ri-orig")) {
         img.src = img.getAttribute("data-silo-ri-orig");
         img.style.removeProperty("height");
@@ -467,12 +494,13 @@
       }
       return;
     }
-    if (img.getAttribute("src") === src) return;
     // Silo sizes its logo h-2 (small entries) or h-2.5 (normal); match the
     // text size of the marks around it (12px or 13px).
     const px = img.classList.contains("h-2") ? 12 : 13;
-    img.src = src;
-    img.style.setProperty("height", `calc(${px}px * var(--silo-ri-scale, 1.5))`, "important");
+    const height = `calc(${px}px * var(--silo-ri-scale, 1.5) * ${scaleOf("tmdb")})`;
+    if (img.getAttribute("src") === src && img.style.getPropertyValue("height") === height) return;
+    if (img.getAttribute("src") !== src) img.src = src;
+    img.style.setProperty("height", height, "important");
     img.style.setProperty("width", "auto", "important");
   }
 
@@ -528,18 +556,30 @@
     for (const old of row.querySelectorAll("[data-silo-ri-top250]")) {
       if (old.getAttribute("data-silo-ri-top250") !== want) old.remove();
     }
-    if (!want || row.querySelector(`[data-silo-ri-top250="${want}"]`)) return;
+    if (!want) return;
     // The IMDb entry: the row child whose mark reads "IMDb".
     const mark = [...row.querySelectorAll("span")].find((s) => MARKS[s.textContent.trim()] === "imdb");
     const entry = mark && mark.closest("div.flex-wrap > span");
     if (!entry || entry.parentElement !== row) return;
+    const sizeChip = (c) => {
+      const px = mark.style.getPropertyValue("--silo-ri-px") || "13px";
+      const k = String(scaleOf("imdb"));
+      if (c.style.getPropertyValue("--silo-ri-px") !== px) c.style.setProperty("--silo-ri-px", px);
+      if (c.style.getPropertyValue("--silo-ri-k") !== k) c.style.setProperty("--silo-ri-k", k);
+    };
+    const existing = row.querySelector(`[data-silo-ri-top250="${want}"]`);
+    if (existing) {
+      sizeChip(existing);
+      return;
+    }
     const chip = document.createElement("a");
     chip.setAttribute("data-silo-ri-top250", want);
     chip.href = `https://www.imdb.com/chart/${isTvPage() ? "toptv" : "top"}/`;
     chip.target = "_blank";
     chip.rel = "noopener noreferrer";
     chip.title = `IMDb Top 250 ${isTvPage() ? "TV" : "movies"}: #${rank}`;
-    chip.textContent = `Top 250 #${rank}`;
+    chip.textContent = `#${rank}`;
+    sizeChip(chip);
     entry.after(chip);
   }
 
@@ -711,36 +751,54 @@
       changed();
     });
 
-    const styleSelect = el("select");
-    styleSelect.setAttribute("aria-label", "Icon style");
-    for (const [value, text] of [["official", "Official logos"], ["mdblist", "MDBList square icons"]]) {
-      styleSelect.append(el("option", { value, textContent: text, selected: settings.iconStyle === value }));
-    }
-    styleSelect.addEventListener("change", () => {
-      settings.iconStyle = styleSelect.value;
-      changed();
-      close();
-      openPanel();
-    });
-
     const sourceRows = SOURCES.map(([key, label]) => {
       const k = PANEL_ICON[key];
-      const icon = CONFIG.icons[k] || (settings.iconStyle === "mdblist" && MDBLIST[k]) || BUILTIN[k];
       const swatch = el("i");
-      if (icon) {
-        swatch.style.backgroundImage = `url("${icon.src || icon}")`;
-        swatch.style.width = 18 * (icon.ar || 1) + "px";
-      }
+      const paint = () => {
+        const mode = modeOf(key);
+        const icon = CONFIG.icons[k] || (mode === "mdblist" && MDBLIST[k]) || BUILTIN[k];
+        swatch.style.backgroundImage = icon && isIcon(mode) ? `url("${icon.src || icon}")` : "none";
+        swatch.style.width = isIcon(mode) && icon ? 18 * (icon.ar || 1) + "px" : "0";
+      };
+      paint();
       const select = el("select");
       select.setAttribute("aria-label", label);
-      for (const [value, text] of [["logo", "Logo"], ["text", key === "tmdb" ? "Silo's logo" : "Text"], ["hide", "Hidden"]]) {
+      const options = [
+        ["logo", "Official logo"],
+        ["mdblist", "MDBList icon"],
+        ["text", key === "tmdb" ? "Silo's logo" : "Text"],
+        ["hide", "Hidden"],
+      ];
+      for (const [value, text] of options) {
+        if (value === "mdblist" && !MDBLIST[k]) continue;
         select.append(el("option", { value, textContent: text, selected: modeOf(key) === value }));
       }
+      const scale = el("input", { type: "number", min: "0.3", max: "3", step: "0.1", value: String(scaleOf(key)) });
+      scale.className = "k";
+      scale.setAttribute("aria-label", label + " size");
+      scale.title = "Size of this icon (1 = the overall size)";
+      const syncScale = () => {
+        scale.disabled = !isIcon(modeOf(key));
+      };
+      syncScale();
       select.addEventListener("change", () => {
         settings.modes[key] = select.value;
+        paint();
+        syncScale();
         changed();
       });
-      return el("div", { className: "row" }, el("span", { className: "name" }, swatch, label), select);
+      scale.addEventListener("change", () => {
+        const v = Math.round(parseFloat(scale.value) * 10) / 10;
+        if (v >= 0.3 && v <= 3) settings.scales[key] = v;
+        scale.value = String(scaleOf(key));
+        changed();
+      });
+      return el(
+        "div",
+        { className: "row" },
+        el("span", { className: "name" }, swatch, label),
+        el("span", { className: "ctl" }, select, scale, "\u00D7"),
+      );
     });
 
     const badgeRow = (label, onKey, atKey, unit = " %") => {
@@ -774,11 +832,9 @@
       "div",
       { className: "box" },
       el("h2", { textContent: "Rating icons" }),
-      el("h3", { textContent: "Icon size" }),
+      el("h3", { textContent: "Overall icon size" }),
       el("div", { className: "row" }, size, sizeValue),
-      el("h3", { textContent: "Icon style" }),
-      el("div", { className: "row" }, el("span", { className: "name", textContent: "Style" }), styleSelect),
-      el("h3", { textContent: "Ratings" }),
+      el("h3", { textContent: "Ratings: icon and size" }),
       ...sourceRows,
       el("h3", { textContent: "Badges (off by default)" }),
       badgeRow("Certified Fresh", "certifiedFresh", "certifiedFreshAt"),
