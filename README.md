@@ -1,18 +1,28 @@
 # Silo Rating Icons (userscript)
 
 Swaps the plain-text rating marks in the Silo web player ("IMDb 8.5", "RT 93%")
-for the official logos. Rotten Tomatoes critics shows a red tomato at 60% or
-more and a green splat below. RT Audience shows an upright popcorn bucket at
-60% or more and a spilled one below. The Certified Fresh, Verified Hot and
-Metacritic Must-See badges and the IMDb Top 250 rank are optional (off by
-default) and can be turned on in the settings.
+for each site's logo, and adds the ratings Silo leaves out.
 
 ![Ratings with official logos, MDBList icons, and the optional badges](screenshots/ratings.png)
 
-Covers IMDb, TMDB, Rotten Tomatoes (critics and audience), Metacritic,
-Letterboxd, Trakt and TVDB. Silo's wide TMDB logo is swapped for TMDB's
-compact square logo. It works on title pages, the home hero, Watch Together
-and poster card badges.
+## Features
+
+- **Logos for every rating:** IMDb, TMDB, Rotten Tomatoes (critics and
+  audience), Metacritic, Letterboxd, Trakt and TVDB, on title pages, the home
+  hero, Watch Together and poster card badges.
+- **Rotten Tomatoes by score:** a red tomato at 60% or more and a green splat
+  below; for audience scores, an upright popcorn bucket or a spilled one.
+- **More ratings:** Silo shows at most three ratings per title. The script
+  adds the rest your server has (see [More ratings](#more-ratings)).
+- **Two icon styles:** each site's official logos (default), or MDBList's
+  small square icons.
+- **Optional badges, off by default:** RT Certified Fresh (75%+), RT Verified
+  Hot (90%+), Metacritic Must-See for films and Must-Watch for TV (81+), with
+  editable thresholds.
+- **IMDb Top 250 rank, off by default:** a yellow "Top 250 #N" beside the
+  IMDb rating of titles on IMDb's Top 250 movies or TV chart.
+- **Settings panel** for all of the above, saved per browser and server.
+- **Auto-updates** through Tampermonkey.
 
 ## Settings
 
@@ -36,7 +46,7 @@ Changes apply right away and are saved in this browser, for this Silo server
 address. The panel isn't in Tampermonkey's menu: that needs a permission that
 moves the script out of the page, and then it couldn't read the extra ratings.
 
-## More ratings (1.3)
+## More ratings
 
 Silo's title pages show three ratings at most: IMDb, TMDB, then the first
 extra source an admin ticked. The script adds the rest of the ticked sources
@@ -105,8 +115,9 @@ versions need this switch.
   this repository. A GitHub Action refreshes it every day from public MDBList
   lists that copy IMDb's two charts, and the script caches it for a day. It's
   the only thing the script downloads, and only once this option is on.
-- **Where the logos come from.** They're built into the script, so nothing
-  loads from other sites. A copy of each is in `icons/`.
+- **Where the logos come from.** They're built into the script, so no logo
+  loads from other sites (the Top 250 ranks are the only download). A copy of
+  each is in `icons/`, and MDBList's in `icons/mdblist/`.
   - IMDb: IMDb's official brand toolkit (brand.imdb.com), the wordmark set on
     IMDb gold.
   - RT fresh and splat: Apple's TVML docs (the `tomato-fresh` and
@@ -127,9 +138,17 @@ versions need this switch.
   `trakt: "https://…/trakt.svg"`.
 - **Other languages:** card badges translate the "RT Audience" label. If your
   UI isn't in English, add your language's label to `CONFIG.extraMarks`.
-
 - This only changes the web player. The Android, Apple and Roku apps are
   native apps, and a userscript can't reach them.
+
+## Changes
+
+- **1.8.0:** optional IMDb Top 250 rank, with a daily rank file in this repo.
+- **1.7.0:** optional Metacritic Must-See / Must-Watch badge; MDBList icon
+  style.
+- **1.6.2:** RT Certified Fresh and Verified Hot badges are off by default.
+- **1.6:** settings panel (gear or Alt+Shift+R).
+- **1.3:** adds the ratings past Silo's three-per-title limit.
 
 ## Licence and trademarks
 
