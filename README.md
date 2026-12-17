@@ -3,7 +3,7 @@
 Swaps the plain-text rating marks in the Silo web player ("IMDb 8.5", "RT 93%")
 for each site's logo, and adds the ratings Silo leaves out.
 
-![Ratings with official logos, MDBList icons, and the optional badges](screenshots/ratings.png)
+![The same ratings in both icon styles, with and without the optional badges](screenshots/ratings.png)
 
 ## Features
 
@@ -14,8 +14,8 @@ for each site's logo, and adds the ratings Silo leaves out.
   below; for audience scores, an upright popcorn bucket or a spilled one.
 - **More ratings:** Silo shows at most three ratings per title. The script
   adds the rest your server has (see [More ratings](#more-ratings)).
-- **Two icon styles:** each site's official logos (default), or MDBList's
-  small square icons.
+- **Two icon styles:** each site's official logos (default), or the icons
+  mdblist.com uses on its title pages.
 - **Optional badges, off by default:** RT Certified Fresh (75%+), RT Verified
   Hot (90%+), Metacritic Must-See for films and Must-Watch for TV (81+), with
   editable thresholds.
@@ -33,8 +33,9 @@ Hover over a title page's ratings and click the gear that appears, or press
 
 - change the icon size (0.8x to 3x the text size),
 - pick the icon style: each site's **official logos** (the default) or
-  **MDBList's small square icons**. MDBList has no TMDB square icon, spilled
-  popcorn, Verified Hot or Must-See badge, so those keep the official artwork,
+  **MDBList's icons**, the ones in the Reception section of mdblist.com's
+  title pages. MDBList has no spilled popcorn or Must-See badge, so those keep
+  the official artwork,
 - show each rating (IMDb, TMDB, RT critics, RT audience, Metacritic,
   Letterboxd, Trakt, TVDB) as its **logo**, as plain **text**, or **hide** it.
   For TMDB, "Silo's logo" keeps Silo's own wide TMDB logo,
@@ -143,6 +144,8 @@ versions need this switch.
 
 ## Changes
 
+- **1.8.1:** the MDBList style now also uses MDBList's TMDB logo and Verified
+  Hot popcorn.
 - **1.8.0:** optional IMDb Top 250 rank, with a daily rank file in this repo.
 - **1.7.0:** optional Metacritic Must-See / Must-Watch badge; MDBList icon
   style.
@@ -179,8 +182,8 @@ or certified by TMDB.
   they're tagged public domain (too simple for copyright) but trademarked.
 - Metacritic Must-See and Must-Watch badges: Metacritic's own badge images,
   resized.
-- MDBList icon style: the small square rating icons from
-  [MDBList](https://mdblist.com). MDBList's terms say nothing about reusing
+- MDBList icon style: the rating icons [MDBList](https://mdblist.com) shows
+  on its title pages. MDBList's terms say nothing about reusing
   them, and the logos in them still belong to each site.
 - Trakt and TVDB: [dashboard-icons](https://github.com/homarr-labs/dashboard-icons)
   by homarr-labs (Apache-2.0 for the project; the logos stay their owners').
