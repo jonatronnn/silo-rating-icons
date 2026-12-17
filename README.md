@@ -25,7 +25,8 @@ Hover over a title page's ratings and click the gear that appears, or press
   Letterboxd, Trakt, TVDB) as its **logo**, as plain **text**, or **hide** it.
   For TMDB, "Silo's logo" keeps Silo's own wide TMDB logo,
 - turn on the Certified Fresh, Verified Hot and Metacritic Must-See badges
-  (off by default) and change the score they start at (75%, 90% and 81).
+  (off by default) and change the score they start at (75%, 90% and 81),
+- turn on the IMDb Top 250 rank (off by default).
 
 Changes apply right away and are saved in this browser, for this Silo server
 address. The panel isn't in Tampermonkey's menu: that needs a permission that
@@ -94,6 +95,12 @@ versions need this switch.
   when you turn it on the badge shows at 81 or more. Turn it on and change
   the score in the settings panel, or set `mustSee: true` and `mustSeeAt` in
   the CONFIG block.
+- **IMDb Top 250 (optional, off by default):** title pages of films and
+  shows on IMDb's Top 250 charts get a yellow "Top 250 #N" next to the IMDb
+  rating, linking to the chart. The ranks are in `data/imdb-top250.json` in
+  this repository. A GitHub Action refreshes it every day from public MDBList
+  lists that copy IMDb's two charts, and the script caches it for a day. It's
+  the only thing the script downloads, and only once this option is on.
 - **Where the logos come from.** They're built into the script, so nothing
   loads from other sites. A copy of each is in `icons/`.
   - IMDb: IMDb's official brand toolkit (brand.imdb.com), the wordmark set on

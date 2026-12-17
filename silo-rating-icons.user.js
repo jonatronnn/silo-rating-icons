@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Silo Rating Icons
 // @namespace    silo-rating-icons
-// @version      1.7.0
+// @version      1.8.0
 // @description  Replaces the plain-text rating marks in the Silo web player (IMDb, RT, Metacritic, Letterboxd...) with the official logos. Rotten Tomatoes shows fresh/rotten and upright/spilled popcorn by score.
 // @match        http://*/*
 // @match        https://*/*
@@ -69,6 +69,13 @@
     // this is only an approximation. Turn it on here or in the settings panel.
     mustSee: false,
     mustSeeAt: 81,
+
+    // IMDb Top 250: show "Top 250 #N" beside the IMDb rating of a title on
+    // IMDb's Top 250 movies or TV chart. Off by default; turn it on here or in
+    // the settings panel. The ranks come from top250Url, refreshed daily from
+    // public MDBList copies of IMDb's charts, and are cached for a day.
+    top250: false,
+    top250Url: "https://raw.githubusercontent.com/jonatronnn/silo-rating-icons/main/data/imdb-top250.json",
 
     // Icon style: "official" (each site's own logo) or "mdblist" (MDBList's
     // small square icons, where MDBList has one). Also in the settings panel.
@@ -141,6 +148,7 @@
       verifiedHotAt: CONFIG.verifiedHotAt ?? 90,
       mustSee: CONFIG.mustSee === true && CONFIG.mustSeeAt != null,
       mustSeeAt: CONFIG.mustSeeAt ?? 81,
+      top250: CONFIG.top250 === true,
     };
   }
   function loadSettings() {
@@ -187,6 +195,7 @@
               if (!body || !Array.isArray(body.ratings)) return;
               itemRatings.set(id, {
                 kind: String(body.type || body.item_type || body.kind || "").toLowerCase(),
+                imdbId: typeof body.imdb_id === "string" ? body.imdb_id : "",
                 shown: body.ratings.map((r) => r.source),
                 sources: Array.isArray(body.rating_sources) ? body.rating_sources : [],
               });
@@ -292,6 +301,10 @@
     "[data-silo-ri]::before{content:'';display:inline-block;height:var(--silo-ri-h,16px);" +
       "background:center/contain no-repeat;flex:none;}",
     "[data-silo-ri-hidden]{display:none!important;}",
+    // IMDb Top 250 chip, in IMDb's colours.
+    "[data-silo-ri-top250]{display:inline-flex;align-items:center;align-self:center;background:#f5c518;" +
+      "color:#000!important;font:700 11px/1 system-ui,sans-serif;padding:3px 6px;border-radius:4px;" +
+      "text-decoration:none!important;white-space:nowrap;}",
     // The gear that opens the panel, at the end of a title page's ratings.
     // It stays invisible until the pointer is over the ratings row, then fades
     // in. Keyboard focus also shows it, and touch screens (no hover) always do.
@@ -461,8 +474,76 @@
     img.style.setProperty("width", "auto", "important");
   }
 
+  // ----------------------------------------------------------- IMDb Top 250 --
+  // Ranks by IMDb id, { movie: {tt..: n}, show: {tt..: n} }, fetched from
+  // CONFIG.top250Url at most once a day and kept in localStorage.
+  const TOP250_KEY = "silo-rating-icons:top250";
+  let top250 = null;
+  let top250Loading = false;
+  function loadTop250() {
+    if (top250 || top250Loading || !CONFIG.top250Url || typeof realFetch !== "function") return;
+    try {
+      const cached = JSON.parse(localStorage.getItem(TOP250_KEY) || "null");
+      if (cached && cached.url === CONFIG.top250Url && Date.now() - cached.at < 864e5) {
+        top250 = cached.data;
+        return;
+      }
+    } catch (e) {
+      /* no cache */
+    }
+    top250Loading = true;
+    realFetch
+      .call(pageWindow, CONFIG.top250Url, { credentials: "omit" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data || typeof data.movie !== "object") return;
+        top250 = data;
+        try {
+          localStorage.setItem(TOP250_KEY, JSON.stringify({ url: CONFIG.top250Url, at: Date.now(), data }));
+        } catch (e) {
+          /* storage full or blocked: keep it for this page only */
+        }
+        schedule();
+      })
+      .catch(() => {})
+      .finally(() => {
+        top250Loading = false;
+      });
+  }
+
+  function addTop250() {
+    const row = scoreRow();
+    if (!row) return;
+    const id = currentItemId();
+    const data = id && itemRatings.get(id);
+    let rank = null;
+    if (settings.top250 && data && data.imdbId && modeOf("imdb") !== "hide") {
+      loadTop250();
+      const list = top250 && (isTvPage() ? top250.show : top250.movie);
+      rank = (list && list[data.imdbId]) || null;
+    }
+    const want = rank ? `${id}:${rank}` : null;
+    for (const old of row.querySelectorAll("[data-silo-ri-top250]")) {
+      if (old.getAttribute("data-silo-ri-top250") !== want) old.remove();
+    }
+    if (!want || row.querySelector(`[data-silo-ri-top250="${want}"]`)) return;
+    // The IMDb entry: the row child whose mark reads "IMDb".
+    const mark = [...row.querySelectorAll("span")].find((s) => MARKS[s.textContent.trim()] === "imdb");
+    const entry = mark && mark.closest("div.flex-wrap > span");
+    if (!entry || entry.parentElement !== row) return;
+    const chip = document.createElement("a");
+    chip.setAttribute("data-silo-ri-top250", want);
+    chip.href = `https://www.imdb.com/chart/${isTvPage() ? "toptv" : "top"}/`;
+    chip.target = "_blank";
+    chip.rel = "noopener noreferrer";
+    chip.title = `IMDb Top 250 ${isTvPage() ? "TV" : "movies"}: #${rank}`;
+    chip.textContent = `Top 250 #${rank}`;
+    entry.after(chip);
+  }
+
   function scan() {
     addMoreRatings();
+    addTop250();
     for (const el of document.querySelectorAll("span")) process(el);
     for (const img of document.querySelectorAll('span > img[alt="TMDB"]')) processTmdbImg(img);
     placeGear();
@@ -701,6 +782,14 @@
       badgeRow("Certified Fresh", "certifiedFresh", "certifiedFreshAt"),
       badgeRow("Verified Hot", "verifiedHot", "verifiedHotAt"),
       badgeRow("Metacritic Must-See", "mustSee", "mustSeeAt", ""),
+      (() => {
+        const box = el("input", { type: "checkbox", checked: settings.top250 });
+        box.addEventListener("change", () => {
+          settings.top250 = box.checked;
+          changed();
+        });
+        return el("div", { className: "row" }, el("label", { className: "name" }, box, "IMDb Top 250 rank"));
+      })(),
       el("div", { className: "buttons" }, reset, done),
       el("div", {
         className: "hint",
