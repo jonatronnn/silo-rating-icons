@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Silo Rating Icons
 // @namespace    silo-rating-icons
-// @version      1.9.0
+// @version      1.10.0
 // @description  Replaces the plain-text rating marks in the Silo web player (IMDb, RT, Metacritic, Letterboxd...) with the official logos. Rotten Tomatoes shows fresh/rotten and upright/spilled popcorn by score.
 // @match        http://*/*
 // @match        https://*/*
@@ -75,16 +75,22 @@
     // the settings panel. The ranks come from top250Url, refreshed daily from
     // public MDBList copies of IMDb's charts, and are cached for a day.
     top250: false,
+    // "icon": an IMDb-style "Top 250" icon followed by "#N" in the ratings'
+    // own text. "badge": just "#N", drawn like the IMDb logo.
+    top250Style: "icon",
     top250Url: "https://raw.githubusercontent.com/jonatronnn/silo-rating-icons/main/data/imdb-top250.json",
 
     // Default icon for every rating: "official" (each site's own logo) or
-    // "mdblist" (the icons mdblist.com uses). Each rating can be set on its
-    // own in the settings panel: official logo, MDBList icon, text or hidden.
+    // "mdblist" (the alternate icons, the ones mdblist.com uses). Each rating can be set on its
+    // own in the settings panel: official logo, alternate icon, text or hidden.
     iconStyle: "official",
 
     // Size of each rating's icon relative to the overall size, by source
     // (imdb, tmdb, rt_critic, rt_audience, metacritic, letterboxd, trakt,
-    // tvdb). Example: { tmdb: 0.8, letterboxd: 1.2 }. Also in the panel.
+    // tvdb, top250). Add "@alt" for the alternate icon, e.g. "tmdb@alt".
+    // Example: { tmdb: 0.8, "letterboxd@alt": 1.2 }. Also in the panel.
+    // Without an entry, official IMDb and TMDB logos are 0.9 and Letterboxd
+    // 0.8 (see DEFAULT_SCALES), so they sit level with the round icons.
     iconScales: {},
 
     // Override any icon with your own image URL (SVG/PNG). Keys: imdb, rt_fresh, rt_certified, rt_rotten,
@@ -155,6 +161,7 @@
       mustSee: CONFIG.mustSee === true && CONFIG.mustSeeAt != null,
       mustSeeAt: CONFIG.mustSeeAt ?? 81,
       top250: CONFIG.top250 === true,
+      top250Style: CONFIG.top250Style === "badge" ? "badge" : "icon",
     };
   }
   function loadSettings() {
@@ -182,9 +189,17 @@
   }
   const modeOf = (source) => settings.modes[source] || "logo";
   const isIcon = (mode) => mode === "logo" || mode === "mdblist";
-  const scaleOf = (source) => {
-    const k = parseFloat(settings.scales && settings.scales[source]);
-    return k > 0 ? k : 1;
+  // Default sizes for official logos that look large beside the round icons.
+  const DEFAULT_SCALES = { imdb: 0.9, tmdb: 0.9, letterboxd: 0.8 };
+  // The settings key of a source's size: "imdb" for the official logo,
+  // "imdb@alt" for the alternate icon. Top 250 has a single size.
+  const scaleKey = (source, mode = modeOf(source)) =>
+    source !== "top250" && mode === "mdblist" ? source + "@alt" : source;
+  const scaleOf = (source, mode) => {
+    const key = scaleKey(source, mode);
+    const k = parseFloat(settings.scales && settings.scales[key]);
+    if (k > 0) return k;
+    return DEFAULT_SCALES[key] || 1;
   };
 
   // ------------------------------------------------- item data (fetch hook) --
@@ -296,8 +311,8 @@
   );
 
   // ---------------------------------------------------------------- styles --
-  // MDBList's small square rating icons (mdblist.com/static/ratings/), used when
-  // the icon style is "MDBList". Sources without one there (spilled popcorn,
+  // Alternate icons: MDBList's rating icons (mdblist.com/static/ratings/), used
+  // when a rating is set to "Alternate". Sources without one there (spilled popcorn,
   // Must-See) keep the official logo.
   const MDBLIST = {
     imdb: { ar: 1.000, src: "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48IS0tIFVwbG9hZGVkIHRvOiBTVkcgUmVwbywgd3d3LnN2Z3JlcG8uY29tLCBHZW5lcmF0b3I6IFNWRyBSZXBvIE1peGVyIFRvb2xzIC0tPgo8c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKYXJpYS1sYWJlbD0iSU1EYiIgcm9sZT0iaW1nIgp2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHJlY3QKd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiCnJ4PSIxNSUiCmZpbGw9IiNmNWM1MTgiLz48cGF0aCBkPSJNMTA0IDMyOFYxODRINjR2MTQ0ek0xODkgMTg0bC05IDY3LTUtMzYtNS0zMWgtNTB2MTQ0aDM0di05NWwxNCA5NWgyNWwxMy05N3Y5N2gzNFYxODR6TTI1NiAzMjhWMTg0aDYyYzE1IDAgMjYgMTEgMjYgMjV2OTRjMCAxNC0xMSAyNS0yNiAyNXptNDctMTE4bC05LTF2OTRjNSAwIDktMSAxMC0zIDItMiAyLTggMi0xOHYtNTYtMTJsLTMtNHpNNDE5IDIyMGgzYzE0IDAgMjYgMTEgMjYgMjV2NThjMCAxNC0xMiAyNS0yNiAyNWgtM2MtOCAwLTE2LTQtMjEtMTFsLTIgOWgtMzZWMTg0aDM4djQ2YzUtNiAxMy0xMCAyMS0xMHptLTggNzB2LTM0bC0xLTExYy0xLTItNC0zLTYtM3MtNSAxLTYgM3Y1N2MxIDIgNCAzIDYgM3M2LTEgNi0zbDEtMTJ6Ii8+PC9zdmc+" },
@@ -320,13 +335,17 @@
     "[data-silo-ri]::before{content:'';display:inline-block;height:var(--silo-ri-h,16px);" +
       "background:center/contain no-repeat;flex:none;}",
     "[data-silo-ri-hidden]{display:none!important;}",
-    // IMDb Top 250 rank: "#N" drawn like the IMDb logo (black condensed type
-    // on IMDb yellow), the same height as the IMDb icon beside it.
+    // IMDb Top 250 rank. "badge": "#N" drawn like the IMDb logo (black
+    // condensed type on IMDb yellow). "icon": a "Top 250" icon in that style,
+    // then "#N" in the row's own score text.
     "[data-silo-ri-top250]{--h:calc(var(--silo-ri-px,13px) * var(--silo-ri-scale,1.5) * var(--silo-ri-k,1));" +
-      "display:inline-flex;align-items:center;align-self:center;box-sizing:border-box;height:var(--h);" +
-      "padding:0 calc(var(--h) * .2);border-radius:calc(var(--h) * .12);background:#f5c518;color:#000!important;" +
-      "font:calc(var(--h) * .78)/1 Impact,Haettenschweiler,'Arial Narrow Bold','Franklin Gothic Bold',sans-serif;" +
-      "font-stretch:condensed;letter-spacing:.01em;text-decoration:none!important;white-space:nowrap;}",
+      "display:inline-flex;align-items:center;align-self:center;gap:4px;color:inherit!important;" +
+      "text-decoration:none!important;white-space:nowrap;}",
+    "[data-silo-ri-t250=badge],[data-silo-ri-top250] .silo-ri-t250-icon{box-sizing:border-box;height:var(--h);" +
+      "display:inline-flex;align-items:center;padding:0 calc(var(--h) * .2);border-radius:calc(var(--h) * .12);" +
+      "background:#f5c518;color:#000!important;letter-spacing:.01em;font-stretch:condensed;" +
+      "font:calc(var(--h) * .78)/1 Impact,Haettenschweiler,'Arial Narrow Bold','Franklin Gothic Bold',sans-serif;}",
+    "[data-silo-ri-top250] .silo-ri-t250-icon{font-size:calc(var(--h) * .6);text-transform:uppercase;}",
     // The gear that opens the panel, at the end of a title page's ratings.
     // It stays invisible until the pointer is over the ratings row, then fades
     // in. Keyboard focus also shows it, and touch screens (no hover) always do.
@@ -366,7 +385,7 @@
         `width:calc(var(--silo-ri-h,16px) * ${def.ar});}`,
     );
   }
-  // The MDBList style wins over the built-in logo, but not over your own
+  // The alternate icon wins over the built-in logo, but not over your own
   // CONFIG.icons image.
   for (const [key, def] of Object.entries(MDBLIST)) {
     if (CONFIG.icons[key]) continue;
@@ -552,7 +571,8 @@
       const list = top250 && (isTvPage() ? top250.show : top250.movie);
       rank = (list && list[data.imdbId]) || null;
     }
-    const want = rank ? `${id}:${rank}` : null;
+    const style = settings.top250Style === "badge" ? "badge" : "icon";
+    const want = rank ? `${id}:${rank}:${style}` : null;
     for (const old of row.querySelectorAll("[data-silo-ri-top250]")) {
       if (old.getAttribute("data-silo-ri-top250") !== want) old.remove();
     }
@@ -563,7 +583,7 @@
     if (!entry || entry.parentElement !== row) return;
     const sizeChip = (c) => {
       const px = mark.style.getPropertyValue("--silo-ri-px") || "13px";
-      const k = String(scaleOf("imdb"));
+      const k = String(scaleOf("top250"));
       if (c.style.getPropertyValue("--silo-ri-px") !== px) c.style.setProperty("--silo-ri-px", px);
       if (c.style.getPropertyValue("--silo-ri-k") !== k) c.style.setProperty("--silo-ri-k", k);
     };
@@ -578,7 +598,20 @@
     chip.target = "_blank";
     chip.rel = "noopener noreferrer";
     chip.title = `IMDb Top 250 ${isTvPage() ? "TV" : "movies"}: #${rank}`;
-    chip.textContent = `#${rank}`;
+    chip.setAttribute("data-silo-ri-t250", style);
+    if (style === "badge") {
+      chip.textContent = `#${rank}`;
+    } else {
+      // "Top 250" icon, then the rank styled like the scores in the row.
+      const icon = document.createElement("span");
+      icon.className = "silo-ri-t250-icon";
+      icon.textContent = "Top 250";
+      const score = mark.nextElementSibling;
+      const num = document.createElement("span");
+      if (score) num.className = score.className;
+      num.textContent = `#${rank}`;
+      chip.append(icon, num);
+    }
     sizeChip(chip);
     entry.after(chip);
   }
@@ -765,7 +798,7 @@
       select.setAttribute("aria-label", label);
       const options = [
         ["logo", "Official logo"],
-        ["mdblist", "MDBList icon"],
+        ["mdblist", "Alternate"],
         ["text", key === "tmdb" ? "Silo's logo" : "Text"],
         ["hide", "Hidden"],
       ];
@@ -785,11 +818,12 @@
         settings.modes[key] = select.value;
         paint();
         syncScale();
+        scale.value = String(scaleOf(key));
         changed();
       });
       scale.addEventListener("change", () => {
         const v = Math.round(parseFloat(scale.value) * 10) / 10;
-        if (v >= 0.3 && v <= 3) settings.scales[key] = v;
+        if (v >= 0.3 && v <= 3) settings.scales[scaleKey(key)] = v;
         scale.value = String(scaleOf(key));
         changed();
       });
@@ -842,11 +876,34 @@
       badgeRow("Metacritic Must-See", "mustSee", "mustSeeAt", ""),
       (() => {
         const box = el("input", { type: "checkbox", checked: settings.top250 });
+        const look = el("select");
+        look.setAttribute("aria-label", "Top 250 style");
+        for (const [value, text] of [["icon", "Icon + #N"], ["badge", "#N badge"]]) {
+          look.append(el("option", { value, textContent: text, selected: settings.top250Style === value }));
+        }
+        const size = el("input", { type: "number", min: "0.3", max: "3", step: "0.1", value: String(scaleOf("top250")) });
+        size.className = "k";
+        size.setAttribute("aria-label", "Top 250 size");
         box.addEventListener("change", () => {
           settings.top250 = box.checked;
           changed();
         });
-        return el("div", { className: "row" }, el("label", { className: "name" }, box, "IMDb Top 250 rank"));
+        look.addEventListener("change", () => {
+          settings.top250Style = look.value;
+          changed();
+        });
+        size.addEventListener("change", () => {
+          const v = Math.round(parseFloat(size.value) * 10) / 10;
+          if (v >= 0.3 && v <= 3) settings.scales.top250 = v;
+          size.value = String(scaleOf("top250"));
+          changed();
+        });
+        return el(
+          "div",
+          { className: "row" },
+          el("label", { className: "name" }, box, "IMDb Top 250"),
+          el("span", { className: "ctl" }, look, size, "\u00D7"),
+        );
       })(),
       el("div", { className: "buttons" }, reset, done),
       el("div", {

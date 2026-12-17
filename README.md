@@ -3,7 +3,7 @@
 Swaps the plain-text rating marks in the Silo web player ("IMDb 8.5", "RT 93%")
 for each site's logo, and adds the ratings Silo leaves out.
 
-![Official logos, MDBList icons, the optional badges, and a mix of icon choices and sizes per rating](screenshots/ratings.png)
+![Official logos, alternate icons, and both again with the optional badges and the two Top 250 styles](screenshots/ratings.png)
 
 ## Features
 
@@ -15,13 +15,14 @@ for each site's logo, and adds the ratings Silo leaves out.
 - **More ratings:** Silo shows at most three ratings per title. The script
   adds the rest your server has (see [More ratings](#more-ratings)).
 - **Per-rating icons and sizes:** each rating can show its official logo
-  (default), the icon mdblist.com uses, plain text, or nothing, at its own
-  size.
+  (default), an alternate icon (the ones mdblist.com uses), plain text, or
+  nothing, at its own size.
 - **Optional badges, off by default:** RT Certified Fresh (75%+), RT Verified
   Hot (90%+), Metacritic Must-See for films and Must-Watch for TV (81+), with
   editable thresholds.
-- **IMDb Top 250 rank, off by default:** a "#N" in the IMDb logo's style
-  beside the IMDb rating of titles on IMDb's Top 250 movies or TV chart.
+- **IMDb Top 250 rank, off by default:** beside the IMDb rating of titles on
+  IMDb's Top 250 movies or TV chart, either an IMDb-style "Top 250" icon
+  followed by "#N", or a "#N" badge, at its own size.
 - **Settings panel** for all of the above, saved per browser and server.
 - **Auto-updates** through Tampermonkey.
 
@@ -34,15 +35,18 @@ Hover over a title page's ratings and click the gear that appears, or press
 
 - change the overall icon size (0.8x to 3x the text size),
 - for each rating (IMDb, TMDB, RT critics, RT audience, Metacritic,
-  Letterboxd, Trakt, TVDB), pick the **official logo**, the **MDBList icon**
-  (the ones in the Reception section of mdblist.com's title pages), plain
-  **text**, or **hidden**, and set that icon's own size (0.3x to 3x the
-  overall size). For TMDB, "Silo's logo" keeps Silo's own wide TMDB logo.
-  MDBList has no spilled popcorn or Must-See badge, so those keep the official
-  artwork,
+  Letterboxd, Trakt, TVDB), pick the **official logo**, the **alternate**
+  icon (the ones in the Reception section of mdblist.com's title pages),
+  plain **text**, or **hidden**, and set that icon's own size (0.3x to 3x the
+  overall size). The official IMDb and TMDB logos start at 0.9x and
+  Letterboxd's at 0.8x so they sit level with the round icons; the
+  alternates start at 1x. For TMDB, "Silo's logo" keeps Silo's own wide TMDB
+  logo. The alternates have no spilled popcorn or Must-See badge, so those
+  keep the official artwork,
 - turn on the Certified Fresh, Verified Hot and Metacritic Must-See badges
   (off by default) and change the score they start at (75%, 90% and 81),
-- turn on the IMDb Top 250 rank (off by default).
+- turn on the IMDb Top 250 rank (off by default), pick its look ("Top 250"
+  icon + #N, or a #N badge) and set its size.
 
 Changes apply right away and are saved in this browser, for this Silo server
 address. The panel isn't in Tampermonkey's menu: that needs a permission that
@@ -112,15 +116,17 @@ versions need this switch.
   the score in the settings panel, or set `mustSee: true` and `mustSeeAt` in
   the CONFIG block.
 - **IMDb Top 250 (optional, off by default):** title pages of films and
-  shows on IMDb's Top 250 charts get "#N" next to the IMDb rating, in black
-  condensed type on IMDb yellow like the IMDb logo, at the IMDb icon's size.
-  It links to the chart. The ranks are in `data/imdb-top250.json` in
+  shows on IMDb's Top 250 charts get their rank next to the IMDb rating. By
+  default it's an IMDb-style "Top 250" icon (black condensed type on IMDb
+  yellow) followed by "#N" in the same text as the scores; or pick a single
+  "#N" badge in the IMDb style. It has its own size setting and links to the
+  chart. The ranks are in `data/imdb-top250.json` in
   this repository. A GitHub Action refreshes it every day from public MDBList
   lists that copy IMDb's two charts, and the script caches it for a day. It's
   the only thing the script downloads, and only once this option is on.
 - **Where the logos come from.** They're built into the script, so no logo
   loads from other sites (the Top 250 ranks are the only download). A copy of
-  each is in `icons/`, and MDBList's in `icons/mdblist/`.
+  each is in `icons/`, and the alternates in `icons/mdblist/`.
   - IMDb: IMDb's official brand toolkit (brand.imdb.com), the wordmark set on
     IMDb gold.
   - RT fresh and splat: Apple's TVML docs (the `tomato-fresh` and
@@ -136,7 +142,7 @@ versions need this switch.
   - Trakt and TVDB: the dashboard-icons project on GitHub. Neither company
     offers a public download.
   - Metacritic Must-See and Must-Watch: Metacritic's own badge images.
-  - MDBList style: MDBList's rating icons (mdblist.com/static/ratings/).
+  - Alternate icons: MDBList's rating icons (mdblist.com/static/ratings/).
 - **Swapping an icon:** put your own image URL in `CONFIG.icons`, for example
   `trakt: "https://…/trakt.svg"`.
 - **Other languages:** card badges translate the "RT Audience" label. If your
@@ -146,6 +152,10 @@ versions need this switch.
 
 ## Changes
 
+- **1.10.0:** Top 250 can show an IMDb-style "Top 250" icon plus "#N" (the
+  new default) or the "#N" badge, with its own size. Official IMDb and TMDB
+  logos default to 0.9x and Letterboxd to 0.8x. "MDBList icon" is now called
+  "Alternate", and each choice keeps its own size.
 - **1.9.0:** each rating has its own icon choice (official, MDBList, text or
   hidden) and its own size, replacing the single style switch (an MDBList
   choice from 1.8 carries over). The Top 250 rank now reads "#N" in the IMDb
@@ -195,7 +205,7 @@ or certified by TMDB.
   they're tagged public domain (too simple for copyright) but trademarked.
 - Metacritic Must-See and Must-Watch badges: Metacritic's own badge images,
   resized.
-- MDBList icon style: the rating icons [MDBList](https://mdblist.com) shows
+- Alternate icons: the rating icons [MDBList](https://mdblist.com) shows
   on its title pages. MDBList's terms say nothing about reusing
   them, and the logos in them still belong to each site.
 - Trakt and TVDB: [dashboard-icons](https://github.com/homarr-labs/dashboard-icons)
