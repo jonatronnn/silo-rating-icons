@@ -3,7 +3,7 @@
 Swaps the plain-text rating marks in the Silo web player ("IMDb 8.5", "RT 93%")
 for each site's logo, and adds the ratings Silo leaves out.
 
-![Official logos, alternate icons, and both again with the optional badges and the two Top 250 styles](screenshots/ratings.png)
+![Official logos, alternative icons, and both again with the optional badges and the two Top 250 styles](screenshots/ratings.png)
 
 ## Features
 
@@ -15,7 +15,7 @@ for each site's logo, and adds the ratings Silo leaves out.
 - **More ratings:** Silo shows at most three ratings per title. The script
   adds the rest your server has (see [More ratings](#more-ratings)).
 - **Per-rating icons and sizes:** each rating can show its official logo
-  (default), an alternate icon (the ones mdblist.com uses), plain text, or
+  (default), an alternative icon (the ones mdblist.com uses), plain text, or
   nothing, at its own size.
 - **Optional badges, off by default:** RT Certified Fresh (75%+), RT Verified
   Hot (90%+), Metacritic Must-See for films and Must-Watch for TV (81+), with
@@ -35,18 +35,20 @@ Hover over a title page's ratings and click the gear that appears, or press
 
 - change the overall icon size (0.8x to 3x the text size),
 - for each rating (IMDb, TMDB, RT critics, RT audience, Metacritic,
-  Letterboxd, Trakt, TVDB), pick the **official logo**, the **alternate**
-  icon (the ones in the Reception section of mdblist.com's title pages),
+  Letterboxd, Trakt, TVDB), pick **official** (the site's own logo),
+  **alternative** (the icons in the Reception section of mdblist.com's title
+  pages),
   plain **text**, or **hidden**, and set that icon's own size (0.3x to 3x the
   overall size). The official IMDb and TMDB logos start at 0.9x and
   Letterboxd's at 0.8x so they sit level with the round icons; the
-  alternates start at 1x. For TMDB, "Silo's logo" keeps Silo's own wide TMDB
-  logo. The alternates have no spilled popcorn or Must-See badge, so those
+  alternatives start at 1x. For TMDB, "Silo's logo" keeps Silo's own wide TMDB
+  logo. The alternatives have no spilled popcorn or Must-See badge, so those
   keep the official artwork,
 - turn on the Certified Fresh, Verified Hot and Metacritic Must-See badges
   (off by default) and change the score they start at (75%, 90% and 81),
 - turn on the IMDb Top 250 rank (off by default), pick its look ("Top 250"
-  icon + #N, or a #N badge) and set its size.
+  icon + #N, or a #N badge) and set its size. It's always the height of the
+  official IMDb logo, times its own size.
 
 Changes apply right away and are saved in this browser, for this Silo server
 address. The panel isn't in Tampermonkey's menu: that needs a permission that
@@ -117,8 +119,8 @@ versions need this switch.
   the CONFIG block.
 - **IMDb Top 250 (optional, off by default):** title pages of films and
   shows on IMDb's Top 250 charts get their rank next to the IMDb rating. By
-  default it's an IMDb-style "Top 250" icon (black condensed type on IMDb
-  yellow) followed by "#N" in the same text as the scores; or pick a single
+  default it's a "Top 250" icon drawn like the IMDb logo (the same height,
+  black Impact capitals filling most of it, the same thin yellow edge) followed by "#N" in the same text as the scores; or pick a single
   "#N" badge in the IMDb style. It has its own size setting and links to the
   chart. The ranks are in `data/imdb-top250.json` in
   this repository. A GitHub Action refreshes it every day from public MDBList
@@ -126,7 +128,7 @@ versions need this switch.
   the only thing the script downloads, and only once this option is on.
 - **Where the logos come from.** They're built into the script, so no logo
   loads from other sites (the Top 250 ranks are the only download). A copy of
-  each is in `icons/`, and the alternates in `icons/mdblist/`.
+  each is in `icons/`, and the alternatives in `icons/mdblist/`.
   - IMDb: IMDb's official brand toolkit (brand.imdb.com), the wordmark set on
     IMDb gold.
   - RT fresh and splat: Apple's TVML docs (the `tomato-fresh` and
@@ -136,13 +138,15 @@ versions need this switch.
   - RT Verified Hot: the badge RT's own site draws. The file comes from the
     Letterboxd-Extras project on GitHub, and I checked it renders the same as
     RT's, pixel for pixel.
-  - RT audience popcorn (upright and spilled), Metacritic and Letterboxd:
-    Wikimedia Commons.
+  - RT audience popcorn (upright and spilled): the icons RT's own site draws
+    now. The files come from the Letterboxd-Extras project on GitHub; I
+    cropped their empty edges.
+  - Metacritic and Letterboxd: Wikimedia Commons.
   - TMDB: TMDB's official logos page (the `blue_square_1` version).
   - Trakt and TVDB: the dashboard-icons project on GitHub. Neither company
     offers a public download.
   - Metacritic Must-See and Must-Watch: Metacritic's own badge images.
-  - Alternate icons: MDBList's rating icons (mdblist.com/static/ratings/).
+  - Alternative icons: MDBList's rating icons (mdblist.com/static/ratings/).
 - **Swapping an icon:** put your own image URL in `CONFIG.icons`, for example
   `trakt: "https://…/trakt.svg"`.
 - **Other languages:** card badges translate the "RT Audience" label. If your
@@ -152,6 +156,12 @@ versions need this switch.
 
 ## Changes
 
+- **1.11.0:** the official RT audience popcorn is now RT's current upright
+  and spilled icons, so it differs from the alternative one (they were the
+  same file before). The Top 250 icon and "#N" badge are exactly as tall as
+  the official IMDb logo (times their own size), with the text filling them
+  like the IMDb wordmark, so there's less yellow around it. The icon choices
+  now read "Official" and "Alternative".
 - **1.10.0:** Top 250 can show an IMDb-style "Top 250" icon plus "#N" (the
   new default) or the "#N" badge, with its own size. Official IMDb and TMDB
   logos default to 0.9x and Letterboxd to 0.8x. "MDBList icon" is now called
@@ -198,14 +208,14 @@ or certified by TMDB.
 - Rotten Tomatoes fresh tomato and splat: Apple's TVML documentation.
 - Rotten Tomatoes Certified Fresh badge: via
   [NuvioMobile](https://github.com/NuvioMedia/NuvioMobile) (GPL-3.0). Verified
-  Hot badge: via [Letterboxd-Extras](https://github.com/duncanlang/Letterboxd-Extras)
-  (MIT). The artwork itself is Rotten Tomatoes'; those projects' licences don't
+  Hot badge and the audience popcorn (upright and spilled): via
+  [Letterboxd-Extras](https://github.com/duncanlang/Letterboxd-Extras) (MIT). The artwork itself is Rotten Tomatoes'; those projects' licences don't
   cover it.
-- RT audience popcorn, Metacritic and Letterboxd: Wikimedia Commons, where
+- Metacritic and Letterboxd: Wikimedia Commons, where
   they're tagged public domain (too simple for copyright) but trademarked.
 - Metacritic Must-See and Must-Watch badges: Metacritic's own badge images,
   resized.
-- Alternate icons: the rating icons [MDBList](https://mdblist.com) shows
+- Alternative icons: the rating icons [MDBList](https://mdblist.com) shows
   on its title pages. MDBList's terms say nothing about reusing
   them, and the logos in them still belong to each site.
 - Trakt and TVDB: [dashboard-icons](https://github.com/homarr-labs/dashboard-icons)
