@@ -3,7 +3,7 @@
 Swaps the plain-text rating marks in the Silo web player ("IMDb 8.5", "RT 93%")
 for each site's logo, and adds the ratings Silo leaves out.
 
-![Official logos, alternative icons, and both again with the optional badges and the two Top 250 styles](screenshots/ratings.png)
+![Three rows: the official logos, the alternative logos, and the optional badges (Top 250 as an icon with its rank and as a #N badge, Certified Fresh, Verified Hot and Metacritic Must-Watch)](screenshots/ratings.png)
 
 ## Features
 
@@ -156,6 +156,8 @@ versions need this switch.
 
 ## Changes
 
+- **1.11.3:** a little more yellow under the p of the "Top 250" icon, so it
+  isn't cut off. New screenshots.
 - **1.11.2:** the Top 250 icon reads "Top 250" rather than "TOP 250".
 - **1.11.1:** the TMDB option "Silo's logo" is now called "Silo".
 - **1.11.0:** the official RT audience popcorn is now RT's current upright

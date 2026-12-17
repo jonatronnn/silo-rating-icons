@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Silo Rating Icons
 // @namespace    silo-rating-icons
-// @version      1.11.2
+// @version      1.11.3
 // @description  Replaces the plain-text rating marks in the Silo web player (IMDb, RT, Metacritic, Letterboxd...) with the official logos. Rotten Tomatoes shows fresh/rotten and upright/spilled popcorn by score.
 // @match        http://*/*
 // @match        https://*/*
@@ -350,6 +350,9 @@
     "[data-silo-ri-top250] .silo-ri-t250-txt{display:block;letter-spacing:0;" +
       "font:400 calc(var(--h) * 1.025)/1 Impact,Haettenschweiler,'Arial Narrow Bold','Franklin Gothic Bold',sans-serif;" +
       "text-box:trim-both cap alphabetic;}",
+    // "Top 250" has a descender (the p), so that style is a little smaller and
+    // centres the type with its descender, leaving yellow under the p.
+    "[data-silo-ri-t250=icon] .silo-ri-t250-txt{font-size:calc(var(--h) * .88);position:relative;top:calc(var(--h) * -.08);}",
     // The gear that opens the panel, at the end of a title page's ratings.
     // It stays invisible until the pointer is over the ratings row, then fades
     // in. Keyboard focus also shows it, and touch screens (no hover) always do.
