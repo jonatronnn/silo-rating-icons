@@ -9,10 +9,18 @@ import sys
 import urllib.request
 from datetime import datetime, timezone
 
+# Tried in order; the next list is used when one is down, empty or too short.
 LISTS = {
-    "movie": "https://mdblist.com/lists/snoak/imdb-top-250-movies/json",
-    "show": "https://mdblist.com/lists/snoak/imdb-top-250-shows/json",
+    "movie": [
+        "https://mdblist.com/lists/snoak/imdb-top-250-movies/json",
+        "https://mdblist.com/lists/sam44441/imdb-top-250-movies/json",
+    ],
+    "show": [
+        "https://mdblist.com/lists/snoak/imdb-top-250-shows/json",
+        "https://mdblist.com/lists/sam44441/imdb-top-250-tv-shows/json",
+    ],
 }
+MIN_TITLES = 200
 
 
 def fetch(url):
@@ -30,16 +38,43 @@ def ranks(items):
     return out
 
 
+def chart(kind):
+    """Ranks from the first list that works, or None when none of them does."""
+    for url in LISTS[kind]:
+        try:
+            found = ranks(fetch(url))
+        except (OSError, ValueError) as err:
+            print(f"::warning::{kind}: {url} failed: {err}")
+            continue
+        if len(found) >= MIN_TITLES:
+            print(f"{kind}: {len(found)} titles from {url}")
+            return found
+        print(f"::warning::{kind}: {url} has only {len(found)} titles")
+    return None
+
+
 def main(path):
-    data = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
-    for kind, url in LISTS.items():
-        found = ranks(fetch(url))
-        if len(found) < 200:
-            sys.exit(f"{kind}: only {len(found)} titles, keeping the old file")
-        data[kind] = found
-    with open(path, "w") as f:
-        json.dump(data, f, separators=(",", ":"), sort_keys=True)
-        f.write("\n")
+    try:
+        with open(path) as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        data = {}
+    missing = []
+    for kind in LISTS:
+        found = chart(kind)
+        if found:
+            data[kind] = found
+        else:
+            missing.append(kind)
+    # A chart with no working list keeps its old ranks. The other one is still
+    # saved, and the run fails at the end so the problem gets noticed.
+    if len(missing) < len(LISTS):
+        data["updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        with open(path, "w") as f:
+            json.dump(data, f, separators=(",", ":"), sort_keys=True)
+            f.write("\n")
+    if missing:
+        sys.exit(f"No working list for: {', '.join(missing)}. Kept the old ranks.")
 
 
 if __name__ == "__main__":
