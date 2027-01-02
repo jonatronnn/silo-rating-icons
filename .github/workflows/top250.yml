@@ -12,12 +12,14 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: python scripts/update_top250.py data/imdb-top250.json
+      # Also after a failed update: one chart may still have new ranks.
       - name: Commit if changed
+        if: ${{ !cancelled() }}
         run: |
           python - <<'PY'
           import json, subprocess
